@@ -94,10 +94,20 @@ class SemanticAnalyzer:
                 self.error(f"Tipos incompatibles en la asignación a '{statement.name_token.lexeme}'", statement.name_token)
         elif isinstance(statement, ast.Print):
             self.analyze_expression(statement.value)
+        elif isinstance(statement, ast.For):
+            self.enter_scope()
+            try:
+                self.analyze_statement(statement.initializer)
+                self.analyze_condition(statement.condition)
+                self.analyze_statement(statement.update)
+                self.analyze_block(statement.body)
+            finally:
+                self.exit_scope()
+        elif isinstance(statement, ast.DoWhile):
+            self.analyze_block(statement.body)
+            self.analyze_condition(statement.condition)
         elif isinstance(statement, (ast.If, ast.While)):
-            condition_type = self.analyze_expression(statement.condition)
-            if condition_type is not None and condition_type != T.BOOL:
-                self.error("La condición debe ser de tipo bool", self.expression_token(statement.condition))
+            self.analyze_condition(statement.condition)
             if isinstance(statement, ast.If):
                 self.analyze_block(statement.then_block)
                 if statement.else_block is not None:
@@ -106,6 +116,11 @@ class SemanticAnalyzer:
                 self.analyze_block(statement.body)
         else:
             raise TypeError(f"Sentencia AST desconocida: {type(statement).__name__}")
+
+    def analyze_condition(self, condition):
+        condition_type = self.analyze_expression(condition)
+        if condition_type is not None and condition_type != T.BOOL:
+            self.error("La condición debe ser de tipo bool", self.expression_token(condition))
 
     def expression_token(self, expression):
         """Return the expression's token for use in a diagnostic."""

@@ -19,6 +19,8 @@ statement      = declaration
                | printStmt
                | ifStmt
                | whileStmt
+               | forStmt
+               | doWhileStmt
                | block ;
 
 declaration    = type, IDENT, [ "=", expression ], ";" ;
@@ -33,6 +35,13 @@ ifStmt         = "if", "(", expression, ")", block,
                  [ "else", block ] ;
 
 whileStmt      = "while", "(", expression, ")", block ;
+
+forStmt        = "for", "(", (declaration | assignment), expression, ";",
+                 assignmentExpr, ")", block ;
+
+assignmentExpr = IDENT, "=", expression ;
+
+doWhileStmt    = "do", block, "while", "(", expression, ")", ";" ;
 
 
 (* Expressions *)

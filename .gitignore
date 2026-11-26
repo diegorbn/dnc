@@ -11,3 +11,9 @@ __pycache__/
 # Virtual environments
 .venv/
 venv/
+
+# Asm files
+*.asm
+
+# Test file
+/test

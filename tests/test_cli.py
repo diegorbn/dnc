@@ -19,7 +19,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(missing.returncode, 2)
         self.assertIn('falta el argumento obligatorio', missing.stderr)
 
-    def test_tokens_and_lexical_error(self):
+    def test_validation_and_lexical_error(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'test.dnc'
             source.write_text('int @', encoding='utf-8')
@@ -27,10 +27,10 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(invalid.returncode, 1)
             self.assertIn('Carácter inesperado', invalid.stderr)
             self.assertIn('línea 1, columna 5', invalid.stderr)
-            source.write_text('int', encoding='utf-8')
-            valid = self.run_cli(str(source))
+            source.write_text('int mondongo() {}', encoding='utf-8')
+            valid = self.run_cli('--check', str(source))
             self.assertEqual(valid.returncode, 0)
-            self.assertIn("Tipo: INT, lexema: 'int', línea: 1, columna: 1", valid.stdout)
+            self.assertEqual(valid.stdout, '')
 
 
 if __name__ == '__main__':

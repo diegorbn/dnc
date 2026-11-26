@@ -8,20 +8,21 @@
 
 **Definitely Not C (DNC)** es un proyecto educativo desarrollado en Python que implementa un analizador para un subconjunto del lenguaje C.
 
-El proyecto comprende tres etapas:
+El proyecto comprende las siguientes etapas:
 
 - **Análisis léxico:** reconoce los elementos del código y los convierte en tokens.
 - **Análisis sintáctico:** verifica la estructura del programa mediante un parser descendente recursivo y construye un árbol de sintaxis abstracta (AST).
 - **Análisis semántico:** comprueba declaraciones de variables, ámbitos (scopes) y compatibilidad de tipos.
+- **Generación de código:** produce código intermedio de tres direcciones y ensamblador NASM para Linux x86-64.
 
 La gramática del lenguaje se encuentra en [docs/dnc_ebnf.txt](docs/dnc_ebnf.txt).
 
-DNC actualmente analiza y valida programas, pero no los ejecuta ni genera código ensamblador.
+DNC compila programas para Linux x86-64. La instrucción `print` escribe valores enteros o booleanos (0 o 1), seguidos de un salto de línea.
 
 ## 1. Requisitos
 
 - Python 3.
-- Una terminal (Ubuntu, PowerShell o CMD).
+- Para compilar ejecutables: Linux x86-64, NASM y el enlazador `ld` (GNU binutils). Las demostraciones y la validación solo requieren Python.
 - El código fuente del proyecto.
 
 No es necesario utilizar un IDE.
@@ -108,41 +109,40 @@ py -3 -m demo.semantic_demo demo/samples/semantic_error.dnc
 
 **Nota:** Si `py -3` no está disponible, se puede intentar con `python`, siempre que Python esté instalado y configurado en el PATH.
 
-## 4. Uso del analizador principal
+## 4. Uso del compilador
 
-Además de las demostraciones, es posible analizar directamente un archivo `.dnc`.
-
-En Ubuntu:
+Para validar, inspeccionar el código intermedio o generar únicamente ensamblador:
 
 ```bash
-python3 dnc.py demo/samples/valid.dnc
+python3 dnc.py --check programa.dnc
+python3 dnc.py --emit-ir programa.dnc
+python3 dnc.py --emit-asm programa.dnc  # genera programa.asm
 ```
 
-En Windows:
-
-```powershell
-py -3 dnc.py demo/samples/valid.dnc
-```
-
-Este comando realiza el análisis léxico y muestra los tokens encontrados.
-
-Para realizar el análisis completo, incluyendo la verificación sintáctica y semántica, utilizar la opción `--check`.
-
-Ubuntu:
+Para compilar y luego ejecutar en Linux x86-64:
 
 ```bash
-python3 dnc.py --check demo/samples/valid.dnc
+python3 dnc.py programa.dnc  # genera programa, sin ejecutarlo
+./programa
 ```
 
-Windows:
+El compilador invoca `nasm -f elf64` y `ld`; el ejecutable usa llamadas al sistema Linux y no necesita libc. Los enteros y booleanos ocupan 32 bits; las variables sin inicializar tienen valor indeterminado. La división entera usa división con signo y trunca hacia cero; dividir por cero o desbordar la división provoca una excepción del procesador. El programa termina implícitamente con estado 0.
 
-```powershell
-py -3 dnc.py --check demo/samples/valid.dnc
+DNC admite ciclos `while`, `for` y `do-while`, siempre con un bloque entre llaves:
+
+```c
+int mondongo() {
+    for (int i = 0; i < 3; i = i + 1) {
+        print(i);
+    }
+    int x = 0;
+    do {
+        x = x + 1;
+    } while (x < 3);
+}
 ```
 
-Si el programa es válido, finaliza con código de salida `0`. Si encuentra errores, los reporta por la salida de error estándar y finaliza con código `1`.
-
-La instrucción `print` de DNC se reconoce y valida, pero no imprime resultados calculados, ya que el proyecto no ejecuta los programas analizados.
+En `for` se requieren inicializador (declaración o asignación), condición booleana y actualización por asignación. Una variable declarada en el inicializador existe solo dentro del ciclo. El cuerpo de `do-while` se ejecuta al menos una vez; el punto y coma final es obligatorio.
 
 ## 5. Funcionamiento del analizador
 

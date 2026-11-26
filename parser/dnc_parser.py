@@ -87,6 +87,10 @@ class Parser:
             return self.parse_if()
         if token_type == T.WHILE:
             return self.parse_while()
+        if token_type == T.FOR:
+            return self.parse_for()
+        if token_type == T.DO:
+            return self.parse_do_while()
         if token_type == T.LEFT_BRACE:
             return self.parse_block()
         raise ParserError("Se esperaba una sentencia", self.peek())
@@ -108,12 +112,13 @@ class Parser:
         self.expect(T.SEMICOLON)
         return ast.Declaration(type_token, name, initializer)
 
-    def parse_assignment(self):
+    def parse_assignment(self, semicolon=True):
         """Parse an assignment to an identifier."""
         name = self.expect(T.IDENT)
         self.expect(T.ASSIGN)
         value = self.parse_expression()
-        self.expect(T.SEMICOLON)
+        if semicolon:
+            self.expect(T.SEMICOLON)
         return ast.Assignment(name, value)
 
     def parse_print(self):
@@ -145,6 +150,31 @@ class Parser:
         condition = self.parse_expression()
         self.expect(T.RIGHT_PAREN)
         return ast.While(condition, self.parse_block())
+
+    def parse_for(self):
+        """Parse a for loop with required initializer, condition and update."""
+        self.expect(T.FOR)
+        self.expect(T.LEFT_PAREN)
+        if self.peek().type in (T.INT, T.BOOL):
+            initializer = self.parse_declaration()
+        else:
+            initializer = self.parse_assignment()
+        condition = self.parse_expression()
+        self.expect(T.SEMICOLON)
+        update = self.parse_assignment(semicolon=False)
+        self.expect(T.RIGHT_PAREN)
+        return ast.For(initializer, condition, update, self.parse_block())
+
+    def parse_do_while(self):
+        """Parse a brace-delimited do-while loop."""
+        self.expect(T.DO)
+        body = self.parse_block()
+        self.expect(T.WHILE)
+        self.expect(T.LEFT_PAREN)
+        condition = self.parse_expression()
+        self.expect(T.RIGHT_PAREN)
+        self.expect(T.SEMICOLON)
+        return ast.DoWhile(body, condition)
 
     def parse_expression(self):
         """Parse an additive expression with at most one comparison."""

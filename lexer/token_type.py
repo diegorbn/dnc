@@ -17,6 +17,8 @@ class TokenType(Enum):
     SEMICOLON = auto()  # ;
 
     WHILE = auto()  # while
+    FOR = auto()  # for
+    DO = auto()  # do
 
     PRINT = auto()  # print
 

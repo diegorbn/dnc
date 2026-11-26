@@ -48,6 +48,20 @@ class While:
 
 
 @dataclass
+class For:
+    initializer: object
+    condition: object
+    update: Assignment
+    body: Block
+
+
+@dataclass
+class DoWhile:
+    body: Block
+    condition: object
+
+
+@dataclass
 class IntLiteral:
     token: Token
 
