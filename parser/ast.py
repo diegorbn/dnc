@@ -1,4 +1,7 @@
-"""Simple syntax tree nodes; tokens preserve their source locations."""
+"""Simple syntax tree nodes; tokens preserve their source locations.
+
+Nodos del arbol sintactico; los tokens conservan sus posiciones de origen.
+"""
 
 from dataclasses import dataclass
 from typing import Optional

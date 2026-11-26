@@ -1,4 +1,4 @@
-"""Mostrar las tablas del analizador semántico."""
+"""Mostrar las tablas del analizador semantico."""
 
 import sys
 
@@ -9,6 +9,7 @@ from .formatting import arguments, heading, read_source, table, without_accents
 
 
 def main():
+    """Muestra los ambitos, sus simbolos y los errores semanticos del archivo."""
     args = arguments("Mostrar las tablas de simbolos de un archivo DNC.", unaccented=True)
     heading("ANALIZADOR SEMANTICO")
     print(f"Archivo: {args.archivo}")

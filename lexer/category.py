@@ -1,4 +1,7 @@
-"""Character categories and symbols defined by the DNC grammar."""
+"""Character categories and symbols defined by the DNC grammar.
+
+Categorias de caracteres y simbolos definidos por la gramatica DNC.
+"""
 
 from string import ascii_letters, digits
 

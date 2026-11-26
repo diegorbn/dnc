@@ -1,7 +1,10 @@
 from enum import Enum, auto
 
 class TokenType(Enum):
-    """Token categories recognized by the lexer."""
+    """Token categories recognized by the lexer.
+
+    Categorias de tokens reconocidas por el analizador lexico.
+    """
 
     INT = auto()  # int
     BOOL = auto()  # bool

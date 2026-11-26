@@ -1,4 +1,7 @@
-"""Command-line entry point for the DNC compiler."""
+"""Command-line entry point for the DNC compiler.
+
+Punto de entrada de linea de comandos del compilador DNC.
+"""
 
 import argparse
 import sys
@@ -26,7 +29,10 @@ class SpanishArgumentParser(argparse.ArgumentParser):
 
 
 def main():
-    """Validate and compile a UTF-8 DNC source file."""
+    """Validate and compile a UTF-8 DNC source file.
+
+    Valida y compila un archivo fuente DNC codificado en UTF-8.
+    """
     parser = SpanishArgumentParser(
         description="Compilar un archivo fuente DNC para Linux x86-64.",
         usage="%(prog)s [-h] [--check | --emit-asm | --emit-ir] archivo",

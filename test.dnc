@@ -1,7 +1,34 @@
 int mondongo() {
-    int x = 0;
+    int suma = 10 + 10;
+    int division = 5 / 2;
+    int multi = 4 * 4;
+    print(suma);
+    print(division);
+
     for (int i = 0; i < 3; i = i + 1)
     {
         print(i);
     }
+
+    int x = 0;
+    while (x < 7)
+    {
+        print(100);
+        x = x + 1;
+    }
+
+    x = 0;
+    do 
+    {
+        int cociente = x / 2;
+        int residuo = x - (cociente * 2);
+        if (residuo == 0) {
+            print(1);
+        } else {
+            print(0);  
+        }
+        x = x + 1;
+    } while(x < 7);
+
+    int numero = 17;
 }

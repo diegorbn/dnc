@@ -1,4 +1,7 @@
-"""Simple three-address instructions generated from a validated AST."""
+"""Simple three-address instructions generated from a validated AST.
+
+Instrucciones de tres direcciones generadas desde un AST validado.
+"""
 from dataclasses import dataclass
 
 from parser import ast
@@ -6,6 +9,7 @@ from parser import ast
 
 @dataclass(frozen=True)
 class Constant:
+    """Valor entero inmediato en el codigo intermedio."""
     value: int
 
     def __str__(self):
@@ -14,6 +18,7 @@ class Constant:
 
 @dataclass(frozen=True)
 class Variable:
+    """Variable con identificador unico, incluso entre ambitos anidados."""
     id: int
     name: str
 
@@ -23,6 +28,7 @@ class Variable:
 
 @dataclass(frozen=True)
 class Temporary:
+    """Resultado intermedio de una expresion."""
     id: int
 
     def __str__(self):
@@ -31,6 +37,7 @@ class Temporary:
 
 @dataclass(frozen=True)
 class Label:
+    """Destino identificado de un salto."""
     id: int
 
     def __str__(self):
@@ -39,6 +46,7 @@ class Label:
 
 @dataclass(frozen=True)
 class Instruction:
+    """Operacion intermedia con resultado y hasta dos operandos."""
     op: str
     result: object = None
     left: object = None
@@ -49,6 +57,8 @@ class Instruction:
 
 
 class IRGenerator:
+    """Convierte un AST validado en instrucciones de tres direcciones."""
+
     def __init__(self):
         self.instructions = []
         self.variables = []
@@ -57,36 +67,44 @@ class IRGenerator:
         self.label_count = 0
 
     def emit(self, op, result=None, left=None, right=None):
+        """Agrega una instruccion a la secuencia generada."""
         self.instructions.append(Instruction(op, result, left, right))
 
     def temp(self):
+        """Crea un temporal con identificador unico."""
         value = Temporary(self.temporary_count)
         self.temporary_count += 1
         return value
 
     def label(self):
+        """Crea una etiqueta de salto unica."""
         value = Label(self.label_count)
         self.label_count += 1
         return value
 
     def resolve(self, name):
+        """Busca la variable declarada en el ambito activo mas cercano."""
         return next(scope[name] for scope in reversed(self.scopes) if name in scope)
 
     def generate(self, program):
+        """Genera y devuelve las instrucciones del cuerpo del programa."""
         self.block(program.body)
         return self.instructions
 
     def block(self, block):
+        """Genera las sentencias del bloque dentro de un nuevo ambito."""
         self.scopes.append({})
         for statement in block.statements:
             self.statement(statement)
         self.scopes.pop()
 
     def statement(self, node):
+        """Traduce una sentencia, incluidos sus saltos y ambitos."""
         if isinstance(node, ast.Block):
             self.block(node)
         elif isinstance(node, ast.Declaration):
             # Initializers resolve in the enclosing environment, as in semantic analysis.
+            # El inicializador se resuelve antes de declarar la nueva variable.
             value = self.expression(node.initializer) if node.initializer else None
             variable = Variable(len(self.variables), node.name_token.lexeme)
             self.variables.append(variable)
@@ -138,6 +156,7 @@ class IRGenerator:
             raise TypeError(f"Sentencia AST desconocida: {type(node).__name__}")
 
     def expression(self, node):
+        """Genera las operaciones de una expresion y devuelve su resultado."""
         if isinstance(node, ast.IntLiteral):
             return Constant(int(node.token.lexeme))
         if isinstance(node, ast.BoolLiteral):

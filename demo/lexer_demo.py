@@ -1,4 +1,4 @@
-"""Mostrar los tokens reales producidos por el analizador léxico."""
+"""Mostrar los tokens reales producidos por el analizador lexico."""
 
 import sys
 
@@ -7,6 +7,7 @@ from .formatting import arguments, heading, read_source, table
 
 
 def main():
+    """Muestra los tokens obtenidos del archivo fuente y los errores lexicos."""
     args = arguments("Demostrar el análisis léxico de un archivo DNC.")
     heading("ANALIZADOR LÉXICO")
     print(f"Archivo: {args.archivo}\n")

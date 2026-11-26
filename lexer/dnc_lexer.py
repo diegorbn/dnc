@@ -1,4 +1,7 @@
-"""Turn DNC source text into a sequence of tokens."""
+"""Turn DNC source text into a sequence of tokens.
+
+Convierte el texto fuente DNC en una secuencia de tokens.
+"""
 
 from .category import DIGITS, IDENT_CONTINUE, IDENT_START, KEYWORDS, SYMBOLS
 from .token import Token
@@ -6,7 +9,10 @@ from .token_type import TokenType
 
 
 class Lexer:
-    """Scan source text into tokens, tracking one-based line and column positions."""
+    """Scan source text into tokens, tracking one-based line and column positions.
+
+    Analiza el texto en tokens y registra linea y columna desde uno.
+    """
 
     def __init__(self, source: str):
         self.source = source
@@ -16,7 +22,10 @@ class Lexer:
         self.tokens = []
 
     def _consume(self):
-        """Consume one character and update the position of the next character."""
+        """Consume one character and update the position of the next character.
+
+        Consume un caracter y actualiza la posicion del siguiente.
+        """
         char = self.source[self.position]
         self.position += 1
         if char == "\n":
@@ -31,6 +40,9 @@ class Lexer:
 
         Whitespace is skipped. At the end of the source, return an EOF token
         with an empty lexeme. This method does not add the token to the list.
+
+        Analiza y devuelve un token, o lanza ValueError ante un caracter desconocido.
+        Omite espacios y devuelve EOF al final; no agrega el token a la lista.
         """
         while self.position < len(self.source) and self.source[self.position].isspace():
             self._consume()
@@ -52,6 +64,7 @@ class Lexer:
             return Token(TokenType.INT_LITERAL, self.source[start:self.position], line, column)
 
         # Match two-character operators before their single-character prefixes.
+        # Primero busca operadores de dos caracteres, antes de sus prefijos.
         pair = self.source[self.position:self.position + 2]
         if len(pair) == 2 and pair in SYMBOLS:
             self._consume()
@@ -63,11 +76,17 @@ class Lexer:
         raise ValueError(f"Carácter inesperado {char!r} en la línea {line}, columna {column}")
 
     def advance(self):
-        """Scan and return the next token without storing it."""
+        """Scan and return the next token without storing it.
+
+        Analiza y devuelve el siguiente token sin guardarlo.
+        """
         return self.tokenize()
 
     def scan(self):
-        """Store remaining tokens through EOF; repeated calls after EOF do nothing."""
+        """Store remaining tokens through EOF; repeated calls after EOF do nothing.
+
+        Guarda los tokens restantes hasta EOF; luego no hace nada en llamadas repetidas.
+        """
         if self.tokens and self.tokens[-1].type == TokenType.EOF:
             return
         while True:
@@ -77,5 +96,8 @@ class Lexer:
                 return
 
     def get_all_tokens(self):
-        """Return the token list populated by scan()."""
+        """Return the token list populated by scan().
+
+        Devuelve la lista de tokens llenada por scan().
+        """
         return self.tokens

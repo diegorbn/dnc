@@ -1,8 +1,13 @@
-"""Translate structured TAC into Linux x86-64 NASM assembly."""
+"""Translate structured TAC into Linux x86-64 NASM assembly.
+
+Traduce codigo de tres direcciones a NASM para Linux x86-64.
+"""
 from .ir import Constant, Variable, Temporary
 
 
 def generate_assembly(instructions, variables):
+    """Traduce el codigo intermedio a ensamblador NASM para Linux x86-64."""
+    # Cada variable y temporal ocupa cuatro bytes; el marco se alinea a 16.
     slots = {variable: 4 * (i + 1) for i, variable in enumerate(variables)}
     for instruction in instructions:
         for operand in (instruction.result, instruction.left, instruction.right):
@@ -11,8 +16,10 @@ def generate_assembly(instructions, variables):
     frame = (len(slots) * 4 + 15) // 16 * 16
 
     def value(operand):
+        """Formatea una constante o una posicion de la pila como operando NASM."""
         if isinstance(operand, Constant):
             # NASM immediates are reduced to the target 32-bit representation.
+            # Los valores inmediatos se reducen a su representacion de 32 bits.
             return str(operand.value & 0xffffffff)
         if isinstance(operand, (Variable, Temporary)):
             return f"dword [rbp - {slots[operand]}]"
@@ -51,6 +58,8 @@ def generate_assembly(instructions, variables):
     lines.extend(['    mov rsp, rbp', '    pop rbp', '    mov eax, 60', '    xor edi, edi', '    syscall'])
     # Build the decimal representation backwards in a local buffer. 64-bit
     # negation handles the smallest signed 32-bit integer without overflow.
+    # Los digitos se escriben en orden inverso; negar en 64 bits evita
+    # desbordamiento con el menor entero con signo de 32 bits.
     lines.extend(['', 'print_int:', '    sub rsp, 40', '    lea rsi, [rsp + 39]',
                   '    mov byte [rsi], 10', '    movsxd rax, edi', '    xor r8d, r8d',
                   '    test rax, rax', '    jns .digits', '    neg rax', '    mov r8d, 1',

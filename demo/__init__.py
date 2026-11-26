@@ -1,1 +1,1 @@
-"""Utilidades de demostración de las etapas del compilador DNC."""
+"""Utilidades de demostracion de las etapas del compilador DNC."""

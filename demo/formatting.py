@@ -19,6 +19,7 @@ class SpanishArgumentParser(argparse.ArgumentParser):
 
 
 def arguments(description, unaccented=False):
+    """Procesa los argumentos comunes de las demostraciones."""
     parser = SpanishArgumentParser(description=description, add_help=False,
                                    formatter_class=SpanishHelpFormatter)
     parser.unaccented = unaccented
@@ -30,11 +31,13 @@ def arguments(description, unaccented=False):
 
 
 def without_accents(text):
+    """Convierte el texto a una cadena sin marcas de acento."""
     return ''.join(char for char in unicodedata.normalize('NFD', str(text))
                    if not unicodedata.combining(char))
 
 
 def read_source(path, unaccented=False):
+    """Lee el archivo UTF-8 o muestra un error y devuelve None."""
     try:
         return path.read_text(encoding="utf-8")
     except OSError as error:
@@ -46,10 +49,12 @@ def read_source(path, unaccented=False):
 
 
 def heading(title):
+    """Imprime el titulo de una seccion de la demostracion."""
     print(f"\n========== {title} ==========\n")
 
 
 def table(headers, rows):
+    """Imprime una tabla con columnas ajustadas al contenido."""
     rows = [tuple(str(value) for value in row) for row in rows]
     widths = [max(len(str(header)), *(len(row[i]) for row in rows)) if rows
               else len(str(header)) for i, header in enumerate(headers)]
