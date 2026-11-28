@@ -1,0 +1,7 @@
+Link: https://github.com/diegorbn/spanish-lang-parser
+
+Este repo contiene el codigo y los resultados
+de lo que presentamos el dia de la defensa,
+se hizo en otro repositorio ya que ese utiliza
+un parser LL1 y dnc (este repo) usa un descendiente 
+recursivo, por motivos de separacion.
